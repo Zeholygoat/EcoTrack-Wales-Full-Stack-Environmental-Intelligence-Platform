@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("viewer")
+  createdAt DateTime @default(now())
+  alerts    Alert[]
+}
+
+model Sensor {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  region      String
+  latitude    Float
+  longitude   Float
+  active      Boolean   @default(true)
+  installedAt DateTime  @default(now())
+  readings    Reading[]
+  alerts      Alert[]
+}
+
+model Reading {
+  id          String   @id @default(cuid())
+  sensorId    String
+  recordedAt  DateTime @default(now())
+  airQuality  Int
+  temperature Float
+  humidity    Float
+  co2         Int
+  pm25        Float
+  sensor      Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+
+  @@index([sensorId, recordedAt])
+}
+
+model Alert {
+  id          String    @id @default(cuid())
+  sensorId    String
+  createdById String?
+  title       String
+  message     String
+  severity    Severity
+  resolved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  sensor      Sensor    @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  createdBy   User?     @relation(fields: [createdById], references: [id])
+
+  @@index([resolved, createdAt])
+}

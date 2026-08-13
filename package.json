@@ -1,0 +1,36 @@
+{
+  "name": "ecotrack-wales",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Environmental intelligence platform built with TypeScript across the stack.",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @ecotrack/web\" \"npm run dev --workspace @ecotrack/api\"",
+    "dev:web": "npm run dev --workspace @ecotrack/web",
+    "dev:api": "npm run dev --workspace @ecotrack/api",
+    "build": "npm run build --workspace @ecotrack/api && npm run build --workspace @ecotrack/web",
+    "start": "concurrently \"npm run start --workspace @ecotrack/web\" \"npm run start --workspace @ecotrack/api\"",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "check": "npm run typecheck --workspace @ecotrack/api && npm run typecheck --workspace @ecotrack/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prisma": "^6.14.0",
+    "tsx": "^4.20.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.14.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}
